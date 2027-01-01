@@ -45,7 +45,8 @@ export function AssistantPage() {
   );
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const tools = useMemo(() => new McpToolSource('/api/mcp'), []);
+  const apiBase = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+  const tools = useMemo(() => new McpToolSource(`${apiBase}/mcp`), [apiBase]);
 
   const {
     turns,
