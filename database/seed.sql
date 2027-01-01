@@ -1,4 +1,4 @@
-USE ai_store_assistant;
+USE railway;
 
 INSERT INTO categories (name, slug, description) VALUES
 ('Audio & Headphones', 'audio-headphones', 'Wireless headphones, earbuds, and studio audio gear.'),

@@ -2,24 +2,27 @@
 
 An independent, full-stack **AI-powered e-commerce store assistant** built with **React 19, Vite, TypeScript, Express, MySQL 8, Model Context Protocol (MCP)**, and **TensorPass AI Connect**.
 
+- **Live Demo:** https://ai-store-assistant-mocha.vercel.app/
+- **Repository:** https://github.com/rakinziyad30-bot/ai-store-assistant
+
 ---
 
 ## Project Overview
 
 Traditional AI shopping assistants require the website owner to hold an AI provider API key, proxy every prompt through their backend, and pay per-token inference costs for every visitor.
 
-**AI Store Assistant** demonstrates a different architecture using **TensorPass AI Connect** (`@tensorpass/aiconnect` & `@tensorpass/aiconnect-react`):
-- **Visitor-owned inference:** Visitors connect their own AI account (ChatGPT, Claude, Gemini, Grok, or OpenRouter) through the **AI Wallet** browser extension or TensorPass mobile app. The site holds **no AI provider API keys** and pays **zero inference costs**.
-- **Grounded in real store data via MCP:** The Express backend exposes a **Model Context Protocol (MCP)** server at `POST /api/mcp` backed by **MySQL 8**. When a customer asks a question, their AI model discovers and invokes store tools (`search_products`, `get_product_details`, `list_categories`, `get_store_policies`, `get_store_information`, `get_store_faqs`) to retrieve real catalog and policy data.
+**AI Store Assistant** demonstrates a visitor-owned AI architecture using **TensorPass AI Connect** (`@tensorpass/aiconnect` & `@tensorpass/aiconnect-react`):
+- **Zero Server-Side AI Keys:** Visitors connect their own AI account (ChatGPT, Claude, Gemini, Grok, or OpenRouter) through the **AI Wallet** browser extension or TensorPass mobile app. The site holds no AI provider credentials and pays zero inference costs.
+- **Grounded in Live Store Data via MCP:** The Express backend exposes a **Model Context Protocol (MCP)** server at `POST /api/mcp` backed by **MySQL 8**. When a customer asks a question, their AI model discovers and invokes store tools to retrieve real catalog, pricing, stock, and policy data.
 
 ---
 
 ## Features
 
-- **Store Dashboard:** Live inventory statistics from MySQL (total products, categories, available stock, low-stock, out-of-stock) and recent products.
+- **Store Dashboard:** Live inventory metrics from MySQL (total products, categories, available stock, low-stock, and out-of-stock counts) and recent products.
 - **Product Catalog:** Paginated product grid with real-time search, category filtering, price range filtering (`min_price`, `max_price`), in-stock filtering, sorting (`newest`, `price_asc`, `price_desc`, `name_asc`), and image fallbacks.
 - **Product Details:** Full product view (image, SKU, price, stock availability, description) and same-category **Related Products**.
-- **Context-Aware AI Shopping Assistant:** Powered by `useAiChat` and `ConnectButton` from `@tensorpass/aiconnect-react`, with streaming responses, tool-call indicators, stop/clear controls, suggested prompts, and product context passing from Product Details.
+- **Context-Aware AI Shopping Assistant:** Powered by `useAiChat`, `McpToolSource`, and `ConnectButton` from `@tensorpass/aiconnect-react`, featuring streaming responses, tool-call indicators, stop/clear controls, suggested prompts, and product context passing from Product Details.
 - **Store Settings & Knowledge:** Store profile, contact information, shipping/return/warranty policies, and FAQs.
 
 > **Note:** Live AI conversations require a **TensorPass Site Key** (`VITE_TENSORPASS_SITE_KEY`) and the **AI Wallet** browser extension.
@@ -30,22 +33,25 @@ Traditional AI shopping assistants require the website owner to hold an AI provi
 
 ```mermaid
 flowchart TD
-    A[React 19 + Vite Frontend] -->|Wallet Protocol| B[TensorPass AI Connect / Visitor AI Wallet]
-    A -->|REST /api/*| C[Express + TypeScript Backend]
-    B -->|MCP JSON-RPC /api/mcp| C
-    C -->|mysql2 Parameterized Queries| D[(MySQL 8 Database)]
+    U[Customer] --> FE[React Frontend]
+    FE --> TP[TensorPass AI Connect]
+    TP --> AI[Visitor's Connected AI Model]
+    AI --> MCPC[MCP Tool Source]
+    MCPC --> BE[Express Backend]
+    BE --> MCPS[MCP Server /api/mcp]
+    MCPS --> DB[(MySQL 8 Database)]
 ```
 
-- **Frontend (`frontend/`):** Renders the Store Dashboard, Catalog, Product Details, Settings, and AI Assistant (`AiConnectProvider`, `useAiChat`, `McpToolSource('/api/mcp')`, `ConnectButton`).
+- **Frontend (`frontend/`):** Renders the Store Dashboard, Catalog, Product Details, Settings, and AI Assistant (`AiConnectProvider`, `useAiChat`, `McpToolSource`, `ConnectButton`).
 - **Backend (`backend/`):** Serves REST endpoints (`/api/*`) and the stateless `StreamableHTTPServerTransport` MCP server (`/api/mcp`).
-- **Database (`database/`):** MySQL 8 (`ai_store_assistant`) storing `categories`, `products`, `store_settings`, `store_policies`, and `faqs`.
+- **Database (`database/`):** MySQL 8 storing `categories`, `products`, `store_settings`, `store_policies`, and `faqs`.
 
 ---
 
 ## Tech Stack
 
-- **Frontend:** React 19, Vite 6, TypeScript, Tailwind CSS v4, React Router DOM 7, Lucide React, `@tensorpass/aiconnect`, `@tensorpass/aiconnect-react`
-- **Backend:** Node.js, Express 4, TypeScript, `mysql2`, Zod, CORS, dotenv, `@modelcontextprotocol/sdk`
+- **Frontend:** React (`^19.0.0`), Vite (`^6.1.0`), TypeScript (`^5.7.3`), Tailwind CSS (`^4.0.6`), React Router DOM (`^7.1.5`), Lucide React (`^0.475.0`), `@tensorpass/aiconnect` (`^0.1.30`), `@tensorpass/aiconnect-react` (`^0.1.30`)
+- **Backend:** Node.js, Express (`^4.21.2`), TypeScript (`^5.7.3`), `mysql2` (`^3.12.0`), Zod (`^3.24.2`), CORS (`^2.8.5`), dotenv (`^16.4.7`), `@modelcontextprotocol/sdk` (`^1.32.3`)
 - **Database:** MySQL 8
 
 ---
@@ -70,7 +76,7 @@ ai-store-assistant/
 │   ├── schema.sql           # MySQL schema (5 tables)
 │   └── seed.sql             # Sample categories, 12 products, policies, FAQs
 ├── docs/
-│   └── PHASE_5_QA_REPORT.md # Phase 5 QA & testing report
+│   └── PHASE_5_QA_REPORT.md # QA & testing report
 ├── frontend/
 │   ├── src/
 │   │   ├── layouts/         # Responsive SaaS sidebar layout
@@ -80,6 +86,7 @@ ai-store-assistant/
 │   │   ├── App.tsx          # Router configuration
 │   │   └── main.tsx         # AiConnectProvider setup
 │   ├── .env.example
+│   ├── vercel.json          # SPA fallback rewrite for React Router
 │   └── package.json
 ├── .gitignore
 ├── package.json             # Root dev/build/db scripts
@@ -88,17 +95,14 @@ ai-store-assistant/
 
 ---
 
-## Prerequisites
+## Local Installation & Setup
 
+### Prerequisites
 - **Node.js** v22+ and **npm** v9+
 - **MySQL** 8+
-- **Git**
 - **TensorPass AI Wallet** browser extension (Chrome/Firefox) for live AI conversations
 
----
-
-## Installation & Setup
-
+### Steps
 1. **Clone the repository:**
    ```bash
    git clone https://github.com/rakinziyad30-bot/ai-store-assistant.git
@@ -117,7 +121,7 @@ ai-store-assistant/
      ```bash
      npx @tensorpass/aiconnect site-key localhost
      ```
-     Add the generated key to `frontend/.env` as `VITE_TENSORPASS_SITE_KEY=tpk_...`.
+     Add it to `frontend/.env` as `VITE_TENSORPASS_SITE_KEY=tpk_...`.
 
 4. **Initialize the MySQL database:**
    ```bash
@@ -155,8 +159,17 @@ ai-store-assistant/
 
 ---
 
-## MCP Tools (`/api/mcp`)
+## API & MCP Documentation
 
+### REST API Endpoints
+- `GET /api/health` — Server and MySQL connection health check
+- `GET /api/products` — Paginated products (`page`, `limit`, `search`, `category`, `min_price`, `max_price`, `in_stock`, `sort`)
+- `GET /api/products/:id` — Single product details + `relatedProducts`
+- `GET /api/categories` — Categories with product counts
+- `GET /api/store-info` — Store profile, policies, and inventory statistics
+- `GET /api/faqs` — Store FAQs
+
+### MCP Tools (`POST /api/mcp`)
 | Tool Name | Purpose | Parameters |
 | :--- | :--- | :--- |
 | `search_products` | Search catalog by keyword, category, and price range | `query?`, `category?`, `min_price?`, `max_price?`, `limit?` |
@@ -168,24 +181,48 @@ ai-store-assistant/
 
 ---
 
-## Testing
-
-See [PHASE_5_QA_REPORT.md](docs/PHASE_5_QA_REPORT.md) for the full QA report.
-- **Verified (PASS):** Backend REST API & edge cases (13/13), MCP initialization + `listTools()` + all 6 `callTool()` executions against MySQL, security scan, and production builds (`tsc` + `vite build`).
-- **Not Yet Verified:** Interactive browser UI, responsive viewport layout checks, and live AI conversations (blocked until `VITE_TENSORPASS_SITE_KEY` and **AI Wallet** are configured in a browser).
-
----
-
 ## Screenshots
 
-*Screenshots have not been captured yet because this environment is headless. To capture them locally:*
-1. Run `npm run dev` and open `http://localhost:5173` in a desktop browser.
-2. Save screenshots to `docs/screenshots/` as `dashboard.png`, `product-catalog.png`, `product-detail.png`, `ai-assistant.png`, and `store-information.png`.
+### Store Dashboard
+Live inventory metrics, recent products, and store summary backed by MySQL.
+
+![Store Dashboard](docs/screenshots/dashboard.jpg)
+
+### Product Catalog
+Searchable, filterable product grid with category, price range, stock, and sorting controls.
+
+![Product Catalog](docs/screenshots/product-catalog.jpg)
+
+### AI Shopping Assistant
+Live conversation powered by TensorPass AI Connect (`Wallet Connected`) invoking the `search_products` MCP tool against MySQL.
+
+![AI Shopping Assistant](docs/screenshots/ai-assistant.png)
+
+### Store Settings & Knowledge
+Store profile, contact details, shipping/return/warranty policies, and FAQs.
+
+![Store Settings & Knowledge](docs/screenshots/store-settings.jpg)
 
 ---
 
-## Future Improvements
+## Deployment (Railway + Vercel)
 
-- Interactive browser E2E and responsive viewport testing (1440×900, 1366×768, 768×1024, 390×844).
-- Live TensorPass AI Wallet conversation testing with a configured Site Key.
-- Shopping cart and order-drafting MCP tools.
+### 1. Backend + MySQL (Railway)
+1. Create a Railway project with a **MySQL** service and a **Node.js** service rooted at `backend/`.
+2. Set build command `npm run build` and start command `npm start`.
+3. Configure Railway backend environment variables:
+   - `NODE_ENV=production`
+   - `PORT` (provided automatically by Railway)
+   - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (from Railway MySQL)
+   - `CLIENT_URL=https://ai-store-assistant-mocha.vercel.app`
+4. Import `database/schema.sql` and `database/seed.sql` into the Railway MySQL instance.
+
+### 2. Frontend (Vercel)
+1. Import the repository in Vercel with **Root Directory** set to `frontend/`.
+2. Set Vercel environment variables:
+   - `VITE_API_URL=https://<your-railway-backend-domain>/api`
+   - `VITE_TENSORPASS_SITE_KEY=tpk_...`
+3. Deploy to obtain your public `.vercel.app` URL, then generate a production Site Key:
+   ```bash
+   npx @tensorpass/aiconnect site-key <your-vercel-domain>.vercel.app
+   ```
