@@ -1,0 +1,15 @@
+{
+  "name": "ai-store-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Store Assistant powered by TensorPass AI Connect",
+  "scripts": {
+    "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install",
+    "dev": "concurrently -n \"API,WEB\" -c \"blue,green\" \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "db:setup": "mysql -u root < database/schema.sql && mysql -u root ai_store_assistant < database/seed.sql"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
